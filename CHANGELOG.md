@@ -4,6 +4,7 @@
 
 + deps: remove the limonp submodule dependency
 + fix: keep runs of ASCII letters and digits whole when cutting without HMM (`Cut(..., false)`, `CutForSearch(..., false)`), matching Python jieba's `cut(HMM=False)`
++ fix: end the HMM run at runes that are not Han characters, such as full-width punctuation, matching Python jieba; `（小明）` is now cut as `（/小明/）` instead of `（/小/明/）`
 
 ## v5.6.7
 

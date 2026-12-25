@@ -66,6 +66,15 @@ class HMMSegment: public SegmentBase {
         WordRange wr(left, right - 1);
         res.push_back(wr);
         left = right;
+      } else if (!IsHan(right->rune)) {
+        // As in Python jieba, the model only sees runs of Han characters. Any other
+        // rune, such as full-width punctuation, is a word of its own.
+        if (left != right) {
+          InternalCut(left, right, res);
+        }
+        res.push_back(WordRange(right, right));
+        ++right;
+        left = right;
       } else {
         right++;
       }
@@ -75,6 +84,11 @@ class HMMSegment: public SegmentBase {
     }
   }
  private:
+  // same range as re_han in Python jieba's finalseg
+  static bool IsHan(Rune x) {
+    return 0x4E00 <= x && x <= 0x9FD5;
+  }
+
   // sequential letters rule
   RuneStrArray::const_iterator SequentialLetterRule(RuneStrArray::const_iterator begin, RuneStrArray::const_iterator end) const {
     Rune x = begin->rune;

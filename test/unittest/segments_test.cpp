@@ -220,6 +220,14 @@ TEST(MPSegmentTest, Test1) {
   ASSERT_EQ("湖南/长沙市/天心区", s);
 }
 
+TEST(MixSegmentTest, NonHanRunesNextToUnknownWords) {
+  MixSegment segment(DICT_DIR "/jieba.dict.utf8", DICT_DIR "/hmm_model.utf8");
+  vector<string> words;
+
+  segment.Cut("他说：“小明来了”", words);
+  ASSERT_EQ("他/说/：/“/小明来/了/”", Join(words.begin(), words.end(), "/"));
+}
+
 TEST(HMMSegmentTest, Test1) {
   HMMSegment segment(DICT_DIR "/hmm_model.utf8");
   {
@@ -237,6 +245,22 @@ TEST(HMMSegmentTest, Test1) {
     segment.Cut(str, words);
     ASSERT_EQ(words, vector<string>(res, res + sizeof(res)/sizeof(res[0])));
   }
+}
+
+TEST(HMMSegmentTest, NonHanRunesEndTheRun) {
+  // Runes that the model does not know must not change how the text around them is cut.
+  // The expected words are those of Python jieba.
+  HMMSegment segment(DICT_DIR "/hmm_model.utf8");
+  vector<string> words;
+
+  segment.Cut("（小明硕士毕业）", words);
+  ASSERT_EQ("（/小明/硕士/毕业/）", Join(words.begin(), words.end(), "/"));
+
+  segment.Cut("①小明②小红", words);
+  ASSERT_EQ("①/小明/②/小红", Join(words.begin(), words.end(), "/"));
+
+  segment.Cut("5G（小明）3.5KG", words);
+  ASSERT_EQ("5G/（/小明/）/3.5/KG", Join(words.begin(), words.end(), "/"));
 }
 
 TEST(HMMSegmentTest, AlphanumericCombinations) {
