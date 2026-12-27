@@ -46,8 +46,14 @@ namespace cppjieba {
         WordMap outSum;
         Score wsdef, min_rank, max_rank;
 
-        if( graph.size() == 0)
+        if (graph.empty()) {
+          // Without co-occurrences, all remaining candidates share the top rank.
+          for (WordMap::iterator it = ws.begin(); it != ws.end(); ++it) {
+            it->second.word = it->first;
+            it->second.weight = 1.0;
+          }
           return;
+        }
 
         wsdef = 1.0 / graph.size();
 
