@@ -58,6 +58,30 @@ TEST(TextRankExtractorTest, Test1) {
   }
 }
 
+TEST(TextRankExtractorTest, NoCooccurrenceEdges) {
+  TextRankExtractor extractor(
+    TEST_DATA_DIR "/extra_dict/jieba.dict.small.utf8",
+    DICT_DIR "/hmm_model.utf8",
+    DICT_DIR "/stop_words.utf8");
+  vector<TextRankExtractor::Word> words;
+
+  extractor.Extract("而且世界", words, 5);
+  ASSERT_EQ(1u, words.size());
+  EXPECT_EQ("世界", words[0].word);
+  EXPECT_EQ(vector<size_t>{6}, words[0].offsets);
+  EXPECT_DOUBLE_EQ(1.0, words[0].weight);
+
+  extractor.Extract("你好世界", words, 5, 1);
+  ASSERT_EQ(2u, words.size());
+  for (size_t i = 0; i < words.size(); ++i) {
+    EXPECT_FALSE(words[i].word.empty());
+    EXPECT_DOUBLE_EQ(1.0, words[i].weight);
+  }
+
+  extractor.Extract("而且", words, 5);
+  EXPECT_TRUE(words.empty());
+}
+
 TEST(TextRankExtractorTest, Test2) {
   TextRankExtractor Extractor(
     TEST_DATA_DIR "/extra_dict/jieba.dict.small.utf8",
